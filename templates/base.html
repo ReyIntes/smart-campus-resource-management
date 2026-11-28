@@ -1,0 +1,71 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}Smart Campus{% endblock %} | Smart Campus Resources</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2312273e'/%3E%3Crect x='6' y='9' width='20' height='4' fill='%23f2b705'/%3E%3Crect x='6' y='17' width='13' height='4' fill='%23fff'/%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header>
+    <nav class="navbar navbar-expand-lg sc-nav" aria-label="Main navigation">
+      <div class="container-xl">
+        <a class="navbar-brand" href="{% url 'home' %}"><span class="sc-brand-mark" aria-hidden="true">S</span>Smart Campus</a>
+        {% if user.is_authenticated %}
+        <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#navDrawer" aria-controls="navDrawer" aria-label="Open menu">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="offcanvas offcanvas-end text-bg-dark sc-drawer" tabindex="-1" id="navDrawer" aria-labelledby="navDrawerLabel" style="--bs-offcanvas-bg:#12273e; --bs-offcanvas-color:#fff; --bs-offcanvas-width: 300px;">
+          <div class="offcanvas-header">
+            <h2 class="offcanvas-title h5 text-white" id="navDrawerLabel">Menu</h2>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close menu"></button>
+          </div>
+          <div class="offcanvas-body d-lg-flex align-items-lg-center">
+            <ul class="navbar-nav me-auto gap-lg-1">
+              {% for item in nav_items %}
+              <li class="nav-item">
+                <a class="nav-link{% if item.active %} active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>
+                  {{ item.label }}{% if item.badge %} <span class="sc-count" data-pending-count>{{ item.badge }}</span>{% endif %}
+                </a>
+              </li>
+              {% endfor %}
+            </ul>
+            <div class="sc-user d-flex align-items-center gap-3 mt-4 mt-lg-0">
+              <span class="small">{{ user.display_name }}<br class="d-lg-none"><span class="d-none d-lg-inline"> - </span>{{ user.get_role_display }}</span>
+              <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+                <button class="btn btn-sm btn-outline-light" type="submit">Sign out</button>
+              </form>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    {% block content_wrap %}<div class="container-xl pb-5">{% block content %}{% endblock %}</div>{% endblock %}
+  </main>
+
+  <footer class="footer"><div class="container-xl">ICT 07 Senior Project - Smart Campus Resource and Facility Management System</div></footer>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="false">
+    {% for message in messages %}
+    <div class="toast {% if message.tags == 'error' %}is-error{% elif message.tags == 'warning' %}is-warning{% endif %}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}" data-sc-toast data-bs-autohide="{% if message.tags == 'error' %}false{% else %}true{% endif %}" data-bs-delay="6000">
+      <div class="toast-body"><span>{{ message }}</span><button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Dismiss message"></button></div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% block modals %}{% endblock %}
+
+  <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'js/app.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

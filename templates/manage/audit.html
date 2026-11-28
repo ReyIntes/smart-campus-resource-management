@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Audit log</h1><p class="text-muted">Sign-ins, denied access, throttled clients and every administrative change, with IP address and time.</p></div>
+  <form class="d-flex flex-wrap gap-2" method="get" role="search">
+    <label class="visually-hidden" for="action">Action</label>
+    <select class="form-select w-auto" id="action" name="action"><option value="">All actions</option>{% for a in actions %}<option value="{{ a }}"{% if a == action %} selected{% endif %}>{{ a }}</option>{% endfor %}</select>
+    <label class="visually-hidden" for="q">Search</label>
+    <input class="form-control w-auto" type="search" id="q" name="q" value="{{ q }}" placeholder="User, IP or detail" maxlength="80">
+    <button class="btn btn-outline-primary" type="submit">Filter</button>
+  </form>
+</div>
+<section class="panel" aria-label="Audit entries">
+  {% if page.object_list %}
+  <div class="table-responsive"><table class="table table-hover table-sm">
+    <thead><tr><th scope="col">Time</th><th scope="col">Action</th><th scope="col">User</th><th scope="col">IP address</th><th scope="col">Request</th><th scope="col">Result</th><th scope="col">Details</th></tr></thead>
+    <tbody>{% for e in page.object_list %}
+      <tr><td class="text-nowrap">{{ e.created_at|date:"M j, Y g:i:s A" }}</td><td><strong>{{ e.action }}</strong></td><td>{{ e.username|default:"anonymous" }}</td>
+        <td>{{ e.ip_address|default:"-" }}</td><td class="text-nowrap">{{ e.method }} {{ e.path }}</td><td>{{ e.status_code|default:"-" }}</td><td>{{ e.details }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="empty"><h3 class="h5">No entries match</h3><p>Try clearing the filters.</p></div>{% endif %}
+</section>
+{% include "partials/_pagination.html" %}
+{% endblock %}

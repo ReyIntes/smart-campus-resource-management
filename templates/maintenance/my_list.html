@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load static campus %}
+{% block title %}Report a problem{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Report a problem</h1><p class="text-muted">Broken equipment, a faulty projector, a leaking tap. The facilities team sees it right away.</p></div></div>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <form method="post" class="panel panel-body" novalidate data-validate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+      {% include "partials/_field.html" with field=form.resource %}
+      {% include "partials/_field.html" with field=form.title %}
+      {% include "partials/_field.html" with field=form.description %}
+      {% include "partials/_field.html" with field=form.priority %}
+      <button class="btn btn-primary" type="submit">Send report</button>
+    </form>
+  </div>
+  <div class="col-lg-7">
+    <section class="panel" aria-labelledby="mine-h">
+      <div class="panel-head"><h2 id="mine-h">My reports</h2></div>
+      {% if requests %}
+      <div class="table-responsive"><table class="table">
+        <thead><tr><th scope="col">Issue</th><th scope="col">Priority</th><th scope="col">Status</th></tr></thead>
+        <tbody>{% for m in requests %}
+          <tr><td><strong>{{ m.title }}</strong><span class="cell-sub">{{ m.resource.name }} - {{ m.created_at|date:"M j" }}</span></td>
+              <td>{% status_badge m.priority m.get_priority_display %}</td><td>{% status_badge m.status m.get_status_display %}</td></tr>
+        {% endfor %}</tbody></table></div>
+      {% else %}<div class="empty"><h3 class="h5">No reports yet</h3><p>Reports you send will show their progress here.</p></div>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/forms.js' %}"></script>{% endblock %}

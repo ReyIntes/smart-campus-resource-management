@@ -1,0 +1,33 @@
+# Secrets and local config
+.env
+*.env
+!.env.example
+
+# Python
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Django
+db.sqlite3
+db.sqlite3-journal
+*.log
+backend/staticfiles/
+backend/media/
+local_settings.py
+
+# Node
+node_modules/
+
+# Caches / IDE / OS
+.cache/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}No access{% endblock %}
+{% block content %}
+<div class="empty my-5">
+  <div class="error-code" aria-hidden="true">403</div>
+  <h1 class="h2">You do not have access to this page</h1>
+  <p class="lede mx-auto">{{ message|default:"Your role does not have permission to use this page." }}</p>
+  <a class="btn btn-primary" href="{% url 'home' %}">Go to my home page</a>
+</div>
+{% endblock %}

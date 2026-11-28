@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load campus %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Hello, {{ user.first_name|default:user.username }}</h1><p class="text-muted">Here is where your reservations stand.</p></div>
+  <a class="btn btn-primary" href="{% url 'resource_list' %}">Find a room or equipment</a>
+</div>
+
+<dl class="figures mb-4">
+  <div class="figure"><dt>Waiting for review</dt><dd>{{ count_pending }}</dd></div>
+  <div class="figure"><dt>Approved and upcoming</dt><dd>{{ count_approved }}</dd></div>
+  <div class="figure"><dt>Finished</dt><dd>{{ count_done }}</dd></div>
+  <div class="figure"><dt>Resources open for booking</dt><dd>{{ open_resources }}</dd></div>
+</dl>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <section class="panel" aria-labelledby="upcoming-h">
+      <div class="panel-head"><h2 id="upcoming-h">Coming up</h2><a href="{% url 'my_reservations' %}">See all reservations</a></div>
+      {% if upcoming %}
+      <ul class="timeline-list">
+        {% for r in upcoming %}
+        <li>
+          <div><a class="fw-bold" href="{% url 'resource_detail' r.resource_id %}">{{ r.resource.name }}</a>
+            <span class="cell-sub">{{ r.start_time|date:"D, M j" }}, {{ r.start_time|time:"g:i A" }} to {{ r.end_time|time:"g:i A" }} - {{ r.resource.building.name }}</span></div>
+          {% status_badge r.status r.get_status_display %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty"><h3 class="h5">Nothing booked yet</h3><p>Pick a room or equipment and request a time slot.</p><a class="btn btn-primary" href="{% url 'resource_list' %}">Browse resources</a></div>
+      {% endif %}
+    </section>
+  </div>
+  <div class="col-lg-5">
+    <section class="panel" aria-labelledby="decisions-h">
+      <div class="panel-head"><h2 id="decisions-h">Latest decisions</h2></div>
+      {% if decided %}
+      <ul class="timeline-list">
+        {% for r in decided %}
+        <li>
+          <div>{{ r.resource.name }}<span class="cell-sub">{{ r.start_time|date:"M j" }}{% if r.review_remarks %} - {{ r.review_remarks }}{% endif %}</span></div>
+          {% status_badge r.status r.get_status_display %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty py-4"><p class="mb-0">Decisions appear here after a facility admin reviews your requests.</p></div>
+      {% endif %}
+    </section>
+    <p class="mt-3 mb-0">Something broken in a room? <a href="{% url 'maintenance_list' %}">Report a problem</a>.</p>
+  </div>
+</div>
+{% endblock %}

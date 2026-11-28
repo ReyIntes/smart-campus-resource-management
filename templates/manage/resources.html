@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static campus %}
+{% block title %}Manage resources{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Resources</h1><p class="text-muted">Switch a resource to maintenance to stop new bookings.</p></div>
+  <div class="d-flex flex-wrap gap-2">
+    <form class="d-flex gap-2" method="get" role="search"><label class="visually-hidden" for="q">Search resources</label>
+      <input class="form-control" type="search" id="q" name="q" value="{{ q }}" placeholder="Name, building or type" maxlength="80"><button class="btn btn-outline-primary" type="submit">Search</button></form>
+    {% if user.is_facility_admin %}<a class="btn btn-primary" href="{% url 'resource_create' %}">Add a resource</a>{% endif %}
+  </div>
+</div>
+<section class="panel" aria-label="Resources">
+  {% if page.object_list %}
+  <div class="table-responsive">
+    <table class="table table-hover" id="resTable" data-status-url="{% url 'api_resource_status' 0 %}" data-delete-url="{% url 'api_resource_delete' 0 %}">
+      <thead><tr><th scope="col">Resource</th><th scope="col">Type</th><th scope="col">Where</th><th scope="col">Holds</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>
+      {% for r in page.object_list %}
+        <tr data-id="{{ r.pk }}" data-name="{{ r.name }}" data-status="{{ r.status }}">
+          <td><a class="fw-bold" href="{% url 'resource_detail' r.pk %}">{{ r.name }}</a>{% if r.asset_tag %}<span class="cell-sub">{{ r.asset_tag }}</span>{% endif %}</td>
+          <td>{{ r.category.name }}</td>
+          <td>{{ r.building.name }}{% if r.location_detail %}<span class="cell-sub">{{ r.location_detail }}</span>{% endif %}</td>
+          <td>{% if r.is_equipment %}-{% else %}{{ r.capacity }}{% endif %}</td>
+          <td data-slot="badge">{% status_badge r.status r.get_status_display %}</td>
+          <td class="text-end text-nowrap">
+            {% if r.status != 'RETIRED' %}<button class="btn btn-sm btn-outline-primary" type="button" data-toggle-status>{% if r.status == 'AVAILABLE' %}Pause bookings{% else %}Reopen{% endif %}</button>{% endif %}
+            {% if user.is_facility_admin %}<a class="btn btn-sm btn-outline-primary" href="{% url 'resource_edit' r.pk %}">Edit</a>
+              <button class="btn btn-sm btn-outline-danger" type="button" data-delete>Delete</button>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<div class="empty"><h3 class="h5">No resources found</h3><p>Try a different search{% if user.is_facility_admin %} or add a new resource{% endif %}.</p></div>{% endif %}
+</section>
+{% include "partials/_pagination.html" %}
+{% endblock %}
+{% block modals %}
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title h5" id="deleteTitle">Delete this resource?</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body"><p class="mb-0"><strong id="deleteName"></strong> will be removed permanently. Resources with reservation history cannot be deleted; mark them as retired instead.</p>
+      <div class="alert alert-danger d-none mt-3 mb-0" id="deleteError" role="alert"></div></div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Keep it</button><button type="button" class="btn btn-danger" id="deleteConfirm">Delete resource</button></div>
+  </div></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/manage_resources.js' %}"></script>{% endblock %}

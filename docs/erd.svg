@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1410 920" font-family="Arial, Helvetica, sans-serif" role="img" aria-label="Entity relationship diagram">
+<rect width="1410" height="920" fill="#edf1f3"/>
+<text x="30" y="24" font-size="15" fill="#1c2b36" font-weight="700">Smart Campus Resource &amp; Facility Management - ERD (3NF)</text>
+<path d="M300,79 C320,79 320,105 340,105" fill="none" stroke="#55656f" stroke-width="1.6"/>
+<path d="M300,328 C320,328 320,393 340,393" fill="none" stroke="#55656f" stroke-width="1.6"/>
+<path d="M300,548 C320,548 320,555 340,555" fill="none" stroke="#55656f" stroke-width="1.6"/>
+<path d="M610,83 C685,83 685,86 760,86" fill="none" stroke="#55656f" stroke-width="1.6"/>
+<path d="M610,182 C685,182 685,166 760,166" fill="none" stroke="#55656f" stroke-width="1.6"/>
+<path d="M610,374 C685,374 685,293 760,293" fill="none" stroke="#55656f" stroke-width="1.6"/>
+<path d="M610,470 C685,470 685,482 760,482" fill="none" stroke="#55656f" stroke-width="1.6"/>
+<path d="M610,567 C685,567 685,712 760,712" fill="none" stroke="#55656f" stroke-width="1.6"/>
+<path d="M895,354 L895,420" stroke="#55656f" stroke-width="1.6"/>
+<path d="M570,50 V34 H1235 V50" fill="none" stroke="#55656f" stroke-width="1.6"/>
+<rect x="30" y="50" width="270" height="115" rx="4" fill="#fff" stroke="#1d3b5c" stroke-width="1.5"/>
+<path d="M30,54 a4,4 0 0 1 4,-4 h262 a4,4 0 0 1 4,4 v40 h-270 z" fill="#1d3b5c"/>
+<rect x="30" y="90" width="270" height="4" fill="#f2b705"/>
+<text x="42" y="69" font-size="15" font-weight="700" fill="#fff">Department</text>
+<text x="42" y="85" font-size="11" fill="#c9d7e3">campus_department</text>
+<text x="42" y="113" font-size="12.5" fill="#1c2b36" font-weight="700">PK id</text>
+<text x="42" y="134" font-size="12.5" fill="#1c2b36" font-weight="400">name  UNIQUE</text>
+<text x="42" y="155" font-size="12.5" fill="#1c2b36" font-weight="400">code  UNIQUE</text>
+<rect x="30" y="270" width="270" height="115" rx="4" fill="#fff" stroke="#1d3b5c" stroke-width="1.5"/>
+<path d="M30,274 a4,4 0 0 1 4,-4 h262 a4,4 0 0 1 4,4 v40 h-270 z" fill="#1d3b5c"/>
+<rect x="30" y="310" width="270" height="4" fill="#f2b705"/>
+<text x="42" y="289" font-size="15" font-weight="700" fill="#fff">Building</text>
+<text x="42" y="305" font-size="11" fill="#c9d7e3">campus_building</text>
+<text x="42" y="333" font-size="12.5" fill="#1c2b36" font-weight="700">PK id</text>
+<text x="42" y="354" font-size="12.5" fill="#1c2b36" font-weight="400">name  UNIQUE</text>
+<text x="42" y="375" font-size="12.5" fill="#1c2b36" font-weight="400">code  UNIQUE</text>
+<rect x="30" y="490" width="270" height="115" rx="4" fill="#fff" stroke="#1d3b5c" stroke-width="1.5"/>
+<path d="M30,494 a4,4 0 0 1 4,-4 h262 a4,4 0 0 1 4,4 v40 h-270 z" fill="#1d3b5c"/>
+<rect x="30" y="530" width="270" height="4" fill="#f2b705"/>
+<text x="42" y="509" font-size="15" font-weight="700" fill="#fff">ResourceCategory</text>
+<text x="42" y="525" font-size="11" fill="#c9d7e3">campus_resource_category</text>
+<text x="42" y="553" font-size="12.5" fill="#1c2b36" font-weight="700">PK id</text>
+<text x="42" y="574" font-size="12.5" fill="#1c2b36" font-weight="400">name  UNIQUE</text>
+<text x="42" y="595" font-size="12.5" fill="#1c2b36" font-weight="400">kind  ROOM | EQUIPMENT</text>
+<rect x="340" y="50" width="270" height="220" rx="4" fill="#fff" stroke="#1d3b5c" stroke-width="1.5"/>
+<path d="M340,54 a4,4 0 0 1 4,-4 h262 a4,4 0 0 1 4,4 v40 h-270 z" fill="#1d3b5c"/>
+<rect x="340" y="90" width="270" height="4" fill="#f2b705"/>
+<text x="352" y="69" font-size="15" font-weight="700" fill="#fff">User</text>
+<text x="352" y="85" font-size="11" fill="#c9d7e3">campus_user</text>
+<text x="352" y="113" font-size="12.5" fill="#1c2b36" font-weight="700">PK id</text>
+<text x="352" y="134" font-size="12.5" fill="#1c2b36" font-weight="400">username  UNIQUE</text>
+<text x="352" y="155" font-size="12.5" fill="#1c2b36" font-weight="400">email  UNIQUE</text>
+<text x="352" y="176" font-size="12.5" fill="#1c2b36" font-weight="400">password (PBKDF2 hash)</text>
+<text x="352" y="197" font-size="12.5" fill="#1c2b36" font-weight="400">first_name, last_name</text>
+<text x="352" y="218" font-size="12.5" fill="#1c2b36" font-weight="400">role  INDEX</text>
+<text x="352" y="239" font-size="12.5" fill="#a3342c" font-weight="400">FK department_id</text>
+<text x="352" y="260" font-size="12.5" fill="#1c2b36" font-weight="400">id_number  UNIQUE</text>
+<rect x="340" y="350" width="270" height="241" rx="4" fill="#fff" stroke="#1d3b5c" stroke-width="1.5"/>
+<path d="M340,354 a4,4 0 0 1 4,-4 h262 a4,4 0 0 1 4,4 v40 h-270 z" fill="#1d3b5c"/>
+<rect x="340" y="390" width="270" height="4" fill="#f2b705"/>
+<text x="352" y="369" font-size="15" font-weight="700" fill="#fff">Resource</text>
+<text x="352" y="385" font-size="11" fill="#c9d7e3">campus_resource</text>
+<text x="352" y="413" font-size="12.5" fill="#1c2b36" font-weight="700">PK id</text>
+<text x="352" y="434" font-size="12.5" fill="#1c2b36" font-weight="400">name</text>
+<text x="352" y="455" font-size="12.5" fill="#a3342c" font-weight="400">FK category_id</text>
+<text x="352" y="476" font-size="12.5" fill="#a3342c" font-weight="400">FK building_id</text>
+<text x="352" y="497" font-size="12.5" fill="#1c2b36" font-weight="400">location_detail</text>
+<text x="352" y="518" font-size="12.5" fill="#1c2b36" font-weight="400">capacity  CHECK &gt;= 1</text>
+<text x="352" y="539" font-size="12.5" fill="#1c2b36" font-weight="400">asset_tag  UNIQUE</text>
+<text x="352" y="560" font-size="12.5" fill="#1c2b36" font-weight="400">status  INDEX</text>
+<text x="352" y="581" font-size="12.5" fill="#1c2b36" font-weight="400">UNIQUE (name, building_id)</text>
+<rect x="760" y="50" width="270" height="304" rx="4" fill="#fff" stroke="#1d3b5c" stroke-width="1.5"/>
+<path d="M760,54 a4,4 0 0 1 4,-4 h262 a4,4 0 0 1 4,4 v40 h-270 z" fill="#1d3b5c"/>
+<rect x="760" y="90" width="270" height="4" fill="#f2b705"/>
+<text x="772" y="69" font-size="15" font-weight="700" fill="#fff">Reservation</text>
+<text x="772" y="85" font-size="11" fill="#c9d7e3">campus_reservation</text>
+<text x="772" y="113" font-size="12.5" fill="#1c2b36" font-weight="700">PK id</text>
+<text x="772" y="134" font-size="12.5" fill="#a3342c" font-weight="400">FK resource_id</text>
+<text x="772" y="155" font-size="12.5" fill="#a3342c" font-weight="400">FK requester_id</text>
+<text x="772" y="176" font-size="12.5" fill="#a3342c" font-weight="400">FK reviewed_by_id</text>
+<text x="772" y="197" font-size="12.5" fill="#1c2b36" font-weight="400">start_time, end_time</text>
+<text x="772" y="218" font-size="12.5" fill="#1c2b36" font-weight="400">CHECK end_time &gt; start_time</text>
+<text x="772" y="239" font-size="12.5" fill="#1c2b36" font-weight="400">purpose, attendees</text>
+<text x="772" y="260" font-size="12.5" fill="#1c2b36" font-weight="400">status  INDEX</text>
+<text x="772" y="281" font-size="12.5" fill="#1c2b36" font-weight="400">review_remarks, reviewed_at</text>
+<text x="772" y="302" font-size="12.5" fill="#1c2b36" font-weight="400">INDEX (resource, start, end)</text>
+<text x="772" y="323" font-size="12.5" fill="#1c2b36" font-weight="400">INDEX (status, start)</text>
+<text x="772" y="344" font-size="12.5" fill="#1c2b36" font-weight="400">INDEX (requester, start)</text>
+<rect x="760" y="420" width="270" height="178" rx="4" fill="#fff" stroke="#1d3b5c" stroke-width="1.5"/>
+<path d="M760,424 a4,4 0 0 1 4,-4 h262 a4,4 0 0 1 4,4 v40 h-270 z" fill="#1d3b5c"/>
+<rect x="760" y="460" width="270" height="4" fill="#f2b705"/>
+<text x="772" y="439" font-size="15" font-weight="700" fill="#fff">EquipmentConditionLog</text>
+<text x="772" y="455" font-size="11" fill="#c9d7e3">campus_condition_log</text>
+<text x="772" y="483" font-size="12.5" fill="#1c2b36" font-weight="700">PK id</text>
+<text x="772" y="504" font-size="12.5" fill="#a3342c" font-weight="400">FK resource_id</text>
+<text x="772" y="525" font-size="12.5" fill="#a3342c" font-weight="400">FK reservation_id  (1:1, null)</text>
+<text x="772" y="546" font-size="12.5" fill="#a3342c" font-weight="400">FK logged_by_id</text>
+<text x="772" y="567" font-size="12.5" fill="#1c2b36" font-weight="400">condition</text>
+<text x="772" y="588" font-size="12.5" fill="#1c2b36" font-weight="400">notes, created_at</text>
+<rect x="760" y="640" width="270" height="241" rx="4" fill="#fff" stroke="#1d3b5c" stroke-width="1.5"/>
+<path d="M760,644 a4,4 0 0 1 4,-4 h262 a4,4 0 0 1 4,4 v40 h-270 z" fill="#1d3b5c"/>
+<rect x="760" y="680" width="270" height="4" fill="#f2b705"/>
+<text x="772" y="659" font-size="15" font-weight="700" fill="#fff">MaintenanceRequest</text>
+<text x="772" y="675" font-size="11" fill="#c9d7e3">campus_maintenance_request</text>
+<text x="772" y="703" font-size="12.5" fill="#1c2b36" font-weight="700">PK id</text>
+<text x="772" y="724" font-size="12.5" fill="#a3342c" font-weight="400">FK resource_id</text>
+<text x="772" y="745" font-size="12.5" fill="#a3342c" font-weight="400">FK reported_by_id</text>
+<text x="772" y="766" font-size="12.5" fill="#a3342c" font-weight="400">FK assigned_to_id</text>
+<text x="772" y="787" font-size="12.5" fill="#1c2b36" font-weight="400">title, description</text>
+<text x="772" y="808" font-size="12.5" fill="#1c2b36" font-weight="400">priority</text>
+<text x="772" y="829" font-size="12.5" fill="#1c2b36" font-weight="400">status</text>
+<text x="772" y="850" font-size="12.5" fill="#1c2b36" font-weight="400">INDEX (status, priority)</text>
+<text x="772" y="871" font-size="12.5" fill="#1c2b36" font-weight="400">created_at, resolved_at</text>
+<rect x="1100" y="50" width="270" height="199" rx="4" fill="#fff" stroke="#1d3b5c" stroke-width="1.5"/>
+<path d="M1100,54 a4,4 0 0 1 4,-4 h262 a4,4 0 0 1 4,4 v40 h-270 z" fill="#1d3b5c"/>
+<rect x="1100" y="90" width="270" height="4" fill="#f2b705"/>
+<text x="1112" y="69" font-size="15" font-weight="700" fill="#fff">AuditLog</text>
+<text x="1112" y="85" font-size="11" fill="#c9d7e3">campus_audit_log</text>
+<text x="1112" y="113" font-size="12.5" fill="#1c2b36" font-weight="700">PK id</text>
+<text x="1112" y="134" font-size="12.5" fill="#a3342c" font-weight="400">FK user_id (null)</text>
+<text x="1112" y="155" font-size="12.5" fill="#1c2b36" font-weight="400">username, ip_address</text>
+<text x="1112" y="176" font-size="12.5" fill="#1c2b36" font-weight="400">action  INDEX</text>
+<text x="1112" y="197" font-size="12.5" fill="#1c2b36" font-weight="400">method, path, status_code</text>
+<text x="1112" y="218" font-size="12.5" fill="#1c2b36" font-weight="400">details</text>
+<text x="1112" y="239" font-size="12.5" fill="#1c2b36" font-weight="400">created_at  INDEX</text>
+<text x="310" y="73" font-size="13" font-weight="700" fill="#1d3b5c" text-anchor="start">1</text>
+<text x="330" y="99" font-size="13" font-weight="700" fill="#1d3b5c" text-anchor="end">N</text>
+<text x="310" y="322" font-size="13" font-weight="700" fill="#1d3b5c" text-anchor="start">1</text>
+<text x="330" y="387" font-size="13" font-weight="700" fill="#1d3b5c" text-anchor="end">N</text>
+<text x="310" y="542" font-size="13" font-weight="700" fill="#1d3b5c" text-anchor="start">1</text>
+<text x="330" y="549" font-size="13" font-weight="700" fill="#1d3b5c" text-anchor="end">N</text>
+<text x="620" y="77" font-size="13" font-weight="700" fill="#1d3b5c" text-anchor="start">1</text>
+<text x="750" y="80" font-size="13" font-weight="700" fill="#1d3b5c" text-anchor="end">N</text>
+<text x="685" y="75" font-size="11" font-weight="700" fill="#1d3b5c" text-anchor="middle">requester</text>
+<text x="620" y="176" font-size="13" font-weight="700" fill="#1d3b5c" text-anchor="start">1</text>
+<text x="750" y="160" font-size="13" font-weight="700" fill="#1d3b5c" text-anchor="end">N</text>
+<text x="685" y="164" font-size="11" font-weight="700" fill="#1d3b5c" text-anchor="middle">reviewed_by</text>
+<text x="620" y="368" font-size="13" font-weight="700" fill="#1d3b5c" text-anchor="start">1</text>
+<text x="750" y="287" font-size="13" font-weight="700" fill="#1d3b5c" text-anchor="end">N</text>
+<text x="620" y="464" font-size="13" font-weight="700" fill="#1d3b5c" text-anchor="start">1</text>
+<text x="750" y="476" font-size="13" font-weight="700" fill="#1d3b5c" text-anchor="end">N</text>
+<text x="620" y="561" font-size="13" font-weight="700" fill="#1d3b5c" text-anchor="start">1</text>
+<text x="750" y="706" font-size="13" font-weight="700" fill="#1d3b5c" text-anchor="end">N</text>
+<text x="903" y="370" font-size="13" font-weight="700" fill="#1d3b5c" text-anchor="start">1</text>
+<text x="903" y="414" font-size="13" font-weight="700" fill="#1d3b5c" text-anchor="start">0..1</text>
+<text x="578" y="44" font-size="13" font-weight="700" fill="#1d3b5c" text-anchor="start">1</text>
+<text x="1243" y="44" font-size="13" font-weight="700" fill="#1d3b5c" text-anchor="start">N (nullable)</text>
+<text x="1100" y="300" font-size="12" fill="#55656f">Not drawn, to keep lines readable:</text>
+<text x="1100" y="322" font-size="12" fill="#55656f">User 1-N EquipmentConditionLog (logged_by)</text>
+<text x="1100" y="340" font-size="12" fill="#55656f">User 1-N MaintenanceRequest (reported_by,</text>
+<text x="1100" y="358" font-size="12" fill="#55656f">assigned_to)  -  FK columns are red.</text>
+</svg>

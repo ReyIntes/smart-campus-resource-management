@@ -1,0 +1,13 @@
+{% load campus %}
+<article class="card plaque {% if resource.is_equipment %}is-equipment{% endif %}">
+  <div class="card-header plaque-sign">
+    <span class="where">{{ resource.building.code }}{% if resource.location_detail %} / {{ resource.location_detail }}{% endif %}</span>
+    <span class="kind">{{ resource.category.name }}</span>
+  </div>
+  <div class="card-body plaque-body">
+    <h3><a href="{% url 'resource_detail' resource.pk %}">{{ resource.name }}</a></h3>
+    <p class="plaque-meta">{{ resource.building.name }}{% if not resource.is_equipment %} - holds {{ resource.capacity }}{% endif %}</p>
+    {% if resource.description %}<p class="plaque-meta mb-0">{{ resource.description|truncatechars:90 }}</p>{% endif %}
+    <div class="plaque-foot">{% status_badge resource.status resource.get_status_display %}</div>
+  </div>
+</article>

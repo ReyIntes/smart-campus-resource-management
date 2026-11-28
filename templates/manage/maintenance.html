@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static campus %}
+{% block title %}Maintenance{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Maintenance requests</h1><p class="text-muted">Starting work pauses bookings for that resource. Resolving the last open request reopens it.</p></div></div>
+<div class="chip-row mb-3" role="navigation" aria-label="Status filter">
+  <a class="chip{% if status == 'OPEN_ALL' %} is-active{% endif %}" href="?status=OPEN_ALL">Not resolved</a>
+  {% for value, label in statuses %}<a class="chip{% if status == value %} is-active{% endif %}" href="?status={{ value }}">{{ label }}</a>{% endfor %}
+</div>
+<section class="panel" aria-label="Maintenance requests">
+  {% if page.object_list %}
+  <div class="table-responsive">
+    <table class="table table-hover" id="mTable" data-url-template="{% url 'api_maintenance_status' 0 %}">
+      <thead><tr><th scope="col">Issue</th><th scope="col">Reported by</th><th scope="col">Priority</th><th scope="col">Assigned</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+      {% for m in page.object_list %}
+        <tr data-id="{{ m.pk }}">
+          <td><strong>{{ m.title }}</strong><span class="cell-sub">{{ m.resource.name }} ({{ m.resource.building.code }}) - {{ m.created_at|date:"M j" }}</span><span class="cell-sub">{{ m.description|truncatechars:110 }}</span></td>
+          <td>{{ m.reported_by.display_name }}</td>
+          <td>{% status_badge m.priority m.get_priority_display %}</td>
+          <td data-slot="assigned">{{ m.assigned_to.display_name|default:"Not assigned" }}</td>
+          <td>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Status for {{ m.title }}">
+              {% for value, label in statuses %}
+              <button type="button" class="btn {% if m.status == value %}btn-primary{% else %}btn-outline-primary{% endif %}" data-set-status="{{ value }}" aria-pressed="{% if m.status == value %}true{% else %}false{% endif %}">{{ label }}</button>
+              {% endfor %}
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<div class="empty"><h3 class="h5">Nothing here</h3><p>No maintenance requests match this filter.</p></div>{% endif %}
+</section>
+{% include "partials/_pagination.html" %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/manage_maintenance.js' %}"></script>{% endblock %}

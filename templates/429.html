@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Slow down{% endblock %}
+{% block content %}
+<div class="empty my-5">
+  <div class="error-code" aria-hidden="true">429</div>
+  <h1 class="h2">Too many requests</h1>
+  <p class="lede mx-auto">{{ message }}{% if retry_after %} Try again in about {{ retry_after }} seconds.{% endif %}</p>
+</div>
+{% endblock %}

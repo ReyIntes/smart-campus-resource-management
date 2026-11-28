@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Browse resources{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Rooms and equipment</h1><p class="text-muted">Search, filter, then open a resource to see its calendar.</p></div>
+  <button class="btn btn-outline-primary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#filters" aria-controls="filters">Filters</button>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-3">
+    <div class="offcanvas-lg offcanvas-start" tabindex="-1" id="filters" aria-labelledby="filtersLabel">
+      <div class="offcanvas-header">
+        <h2 class="offcanvas-title h5" id="filtersLabel">Filters</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#filters" aria-label="Close filters"></button>
+      </div>
+      <div class="offcanvas-body d-block p-3 p-lg-0">
+        <form id="filterForm" class="panel panel-body" role="search" autocomplete="off">
+          <div class="mb-3">
+            <label class="form-label" for="q">Search</label>
+            <input class="form-control" type="search" id="q" name="q" maxlength="80" placeholder="Name, building or type">
+          </div>
+          <fieldset class="mb-3">
+            <legend class="form-label fs-6">Show</legend>
+            <div class="chip-row" role="radiogroup">
+              <label class="form-check-label"><input class="form-check-input me-1" type="radio" name="kind" value="" checked> All</label>
+              <label class="form-check-label ms-2"><input class="form-check-input me-1" type="radio" name="kind" value="ROOM"> Rooms</label>
+              <label class="form-check-label ms-2"><input class="form-check-input me-1" type="radio" name="kind" value="EQUIPMENT"> Equipment</label>
+            </div>
+          </fieldset>
+          <div class="mb-3">
+            <label class="form-label" for="category">Type</label>
+            <select class="form-select" id="category" name="category"><option value="">Any type</option>
+              {% for c in categories %}<option value="{{ c.pk }}">{{ c.name }}</option>{% endfor %}</select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="building">Building</label>
+            <select class="form-select" id="building" name="building"><option value="">Any building</option>
+              {% for b in buildings %}<option value="{{ b.pk }}">{{ b.name }}</option>{% endfor %}</select>
+          </div>
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="available" name="available" value="1">
+            <label class="form-check-label" for="available">Only resources open for booking</label>
+          </div>
+          <button class="btn btn-outline-primary w-100" type="reset" id="resetFilters">Clear filters</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-9">
+    <p id="resultCount" class="text-muted mb-3" aria-live="polite">{{ resources|length }} resource{{ resources|length|pluralize }}</p>
+    <div class="row g-3" id="resultGrid">
+      {% for resource in resources %}
+      <div class="col-sm-6 col-xl-4">{% include "partials/_resource_card.html" %}</div>
+      {% empty %}
+      <div class="col-12"><div class="empty"><h3 class="h5">No resources yet</h3><p>An administrator needs to add rooms and equipment first.</p></div></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<template id="cardTemplate">
+  <div class="col-sm-6 col-xl-4">
+    <article class="card plaque">
+      <div class="card-header plaque-sign"><span class="where" data-slot="where"></span><span class="kind" data-slot="kind"></span></div>
+      <div class="card-body plaque-body">
+        <h3><a href="#" data-slot="link"></a></h3>
+        <p class="plaque-meta" data-slot="meta"></p>
+        <p class="plaque-meta mb-0" data-slot="desc"></p>
+        <div class="plaque-foot"><span class="status" data-slot="status"></span></div>
+      </div>
+    </article>
+  </div>
+</template>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/resources.js' %}"></script>{% endblock %}

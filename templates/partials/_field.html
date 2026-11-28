@@ -1,0 +1,11 @@
+{# Renders one Django form field with Bootstrap 5 label, help text and server-side errors. #}
+<div class="{{ wrapper_class|default:'mb-3' }}">
+  <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}{% if field.field.required %}<span class="required-mark" aria-hidden="true"> *</span>{% endif %}</label>
+  {{ field }}
+  {% if field.errors %}
+    <div class="invalid-feedback d-block" id="{{ field.auto_id }}_errors">{% for e in field.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+  {% else %}
+    <div class="invalid-feedback"></div>
+  {% endif %}
+  {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+</div>

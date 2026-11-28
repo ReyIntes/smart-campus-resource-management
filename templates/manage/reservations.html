@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load static campus %}
+{% block title %}Requests{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Reservation requests</h1><p class="text-muted">Approve or reject with a short note. The requester sees your decision straight away.</p></div>
+  <form class="d-flex gap-2" method="get" role="search">
+    <input type="hidden" name="status" value="{{ status }}">
+    <label class="visually-hidden" for="q">Search requests</label>
+    <input class="form-control" type="search" id="q" name="q" value="{{ q }}" placeholder="Person, resource or purpose" maxlength="80">
+    <button class="btn btn-outline-primary" type="submit">Search</button>
+  </form>
+</div>
+<div class="chip-row mb-3" role="navigation" aria-label="Status filter">
+  <a class="chip{% if status == 'PENDING' %} is-active{% endif %}" href="?status=PENDING{% if q %}&q={{ q|urlencode }}{% endif %}">Waiting</a>
+  {% for value, label in statuses %}{% if value != 'PENDING' %}<a class="chip{% if status == value %} is-active{% endif %}" href="?status={{ value }}{% if q %}&q={{ q|urlencode }}{% endif %}">{{ label }}</a>{% endif %}{% endfor %}
+  <a class="chip{% if status == 'ALL' %} is-active{% endif %}" href="?status=ALL{% if q %}&q={{ q|urlencode }}{% endif %}">All</a>
+</div>
+
+<section class="panel" aria-label="Requests">
+  {% if page.object_list %}
+  <div class="table-responsive">
+    <table class="table table-hover" id="reviewTable" data-url-template="{% url 'api_review' 0 %}" data-filter="{{ status }}">
+      <thead><tr><th scope="col">Requester</th><th scope="col">Resource</th><th scope="col">When</th><th scope="col">Purpose</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>
+      {% for r in page.object_list %}
+        <tr data-id="{{ r.pk }}" data-resource="{{ r.resource.name }}" data-who="{{ r.requester.display_name }}" data-when="{{ r.start_time|date:'D, M j' }}, {{ r.start_time|time:'g:i A' }} to {{ r.end_time|time:'g:i A' }}" data-purpose="{{ r.purpose }}">
+          <td><strong>{{ r.requester.display_name }}</strong><span class="cell-sub">{{ r.requester.get_role_display }}</span></td>
+          <td><a href="{% url 'resource_detail' r.resource_id %}">{{ r.resource.name }}</a><span class="cell-sub">{{ r.resource.building.name }}</span></td>
+          <td>{{ r.start_time|date:"D, M j, Y" }}<span class="cell-sub">{{ r.start_time|time:"g:i A" }} to {{ r.end_time|time:"g:i A" }}</span></td>
+          <td>{{ r.purpose }}<span class="cell-sub">{{ r.attendees }} {{ r.attendees|pluralize:"person,people" }}</span></td>
+          <td><span data-slot="badge">{% status_badge r.status r.get_status_display %}</span>
+              <span class="cell-sub" data-slot="remarks">{% if r.reviewed_by %}{{ r.reviewed_by.display_name }}{% if r.review_remarks %}: {{ r.review_remarks }}{% endif %}{% endif %}</span></td>
+          <td class="text-end text-nowrap" data-slot="actions">
+            {% if r.status == 'PENDING' %}
+              <button class="btn btn-sm btn-success" type="button" data-review="approve">Approve</button>
+              <button class="btn btn-sm btn-outline-danger" type="button" data-review="reject">Reject</button>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty"><h3 class="h5">{% if status == 'PENDING' %}No requests waiting{% else %}No requests match{% endif %}</h3><p>{% if status == 'PENDING' %}You are all caught up.{% else %}Try another status or search term.{% endif %}</p></div>
+  {% endif %}
+</section>
+{% include "partials/_pagination.html" %}
+{% endblock %}
+
+{% block modals %}
+<div class="modal fade" id="reviewModal" tabindex="-1" aria-labelledby="reviewTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" id="reviewForm" novalidate>
+      <div class="modal-header"><h2 class="modal-title h5" id="reviewTitle">Review request</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">
+        <dl class="mb-3">
+          <dt class="fw-normal text-muted">Resource</dt><dd class="fw-bold" id="rvResource"></dd>
+          <dt class="fw-normal text-muted">Requested by</dt><dd id="rvWho"></dd>
+          <dt class="fw-normal text-muted">When</dt><dd id="rvWhen"></dd>
+          <dt class="fw-normal text-muted">Purpose</dt><dd class="mb-0" id="rvPurpose"></dd>
+        </dl>
+        <label class="form-label" for="rvRemarks"><span id="rvRemarksLabel">Note for the requester</span></label>
+        <textarea class="form-control" id="rvRemarks" rows="3" maxlength="255"></textarea>
+        <div class="invalid-feedback" id="rvRemarksError">Give a reason of at least 5 characters so the requester knows why.</div>
+        <div class="alert alert-danger d-none mt-3 mb-0" id="rvError" role="alert"></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Close</button><button type="submit" class="btn btn-primary" id="rvConfirm">Confirm</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/manage_reservations.js' %}"></script>{% endblock %}

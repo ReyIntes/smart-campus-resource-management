@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load static campus %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Facility dashboard</h1><p class="text-muted">What needs attention now, and how the facilities are being used.</p></div>
+  <div class="d-flex align-items-center gap-2">
+    <label for="period" class="form-label mb-0">Period</label>
+    <select class="form-select w-auto" id="period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select>
+  </div>
+</div>
+
+<dl class="figures mb-4">
+  <div class="figure{% if pending_total %} is-alert{% endif %}"><dt>Requests to review</dt><dd>{{ pending_total }}</dd></div>
+  <div class="figure"><dt>Approved for today</dt><dd>{{ today_total }}</dd></div>
+  <div class="figure"><dt>Open maintenance</dt><dd>{{ open_maintenance }}</dd></div>
+  <div class="figure"><dt>Resources down</dt><dd>{{ resources_down }} <small class="fs-6 text-muted">of {{ resources_total }}</small></dd></div>
+</dl>
+
+<div class="row g-4 mb-4"
+     id="dash" data-url-stats="{% url 'api_stats' %}">
+  <div class="col-lg-8">
+    <section class="panel h-100" aria-labelledby="hours-h">
+      <div class="panel-head"><h2 id="hours-h">Hours used by resource</h2><span class="text-muted small" id="hoursTotal"></span></div>
+      <div class="panel-body"><div class="chart-box"><canvas id="hoursChart" role="img" aria-label="Bar chart of hours used per resource"></canvas></div>
+        <p class="visually-hidden" id="hoursSummary"></p></div>
+    </section>
+  </div>
+  <div class="col-lg-4">
+    <section class="panel h-100" aria-labelledby="status-h">
+      <div class="panel-head"><h2 id="status-h">Requests by status</h2></div>
+      <div class="panel-body"><div class="chart-box"><canvas id="statusChart" role="img" aria-label="Doughnut chart of requests by status"></canvas></div>
+        <p class="visually-hidden" id="statusSummary"></p></div>
+    </section>
+  </div>
+  <div class="col-12">
+    <section class="panel" aria-labelledby="daily-h">
+      <div class="panel-head"><h2 id="daily-h">Requests submitted per day</h2></div>
+      <div class="panel-body"><div class="chart-box"><canvas id="dailyChart" role="img" aria-label="Line chart of requests submitted per day"></canvas></div>
+        <p class="visually-hidden" id="dailySummary"></p></div>
+    </section>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <section class="panel" aria-labelledby="queue-h">
+      <div class="panel-head"><h2 id="queue-h">Oldest requests first</h2><a href="{% url 'manage_reservations' %}">Review all</a></div>
+      {% if pending %}
+      <ul class="timeline-list">{% for r in pending %}
+        <li><div><strong>{{ r.resource.name }}</strong><span class="cell-sub">{{ r.requester.display_name }} - {{ r.start_time|date:"D, M j" }}, {{ r.start_time|time:"g:i A" }} to {{ r.end_time|time:"g:i A" }}</span></div>
+          {% status_badge r.status r.get_status_display %}</li>{% endfor %}</ul>
+      {% else %}<div class="empty py-4"><p class="mb-0">All caught up. New requests will show here.</p></div>{% endif %}
+    </section>
+  </div>
+  <div class="col-lg-5">
+    <section class="panel" aria-labelledby="log-h">
+      <div class="panel-head"><h2 id="log-h">Finished bookings to check</h2><a href="{% url 'manage_conditions' %}">Condition logs</a></div>
+      {% if needs_log %}
+      <ul class="timeline-list">{% for r in needs_log %}
+        <li><div>{{ r.resource.name }}<span class="cell-sub">{{ r.end_time|date:"M j" }} - {{ r.requester.display_name }}</span></div>
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'condition_create' %}?reservation={{ r.pk }}">Log condition</a></li>{% endfor %}</ul>
+      {% else %}<div class="empty py-4"><p class="mb-0">Nothing waiting for a condition check.</p></div>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'vendor/chartjs/chart.umd.js' %}"></script><script src="{% static 'js/manage_dashboard.js' %}"></script>{% endblock %}

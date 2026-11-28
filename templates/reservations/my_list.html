@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static campus %}
+{% block title %}My reservations{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>My reservations</h1><p class="text-muted">Statuses refresh on their own while this page is open.</p></div>
+  <a class="btn btn-primary" href="{% url 'resource_list' %}">New reservation</a>
+</div>
+<div class="chip-row mb-3" role="navigation" aria-label="Reservation filter">
+  <a class="chip{% if tab == 'upcoming' %} is-active{% endif %}" href="?tab=upcoming">Upcoming</a>
+  <a class="chip{% if tab == 'pending' %} is-active{% endif %}" href="?tab=pending">Waiting for review</a>
+  <a class="chip{% if tab == 'past' %} is-active{% endif %}" href="?tab=past">Past</a>
+  <a class="chip{% if tab == 'all' %} is-active{% endif %}" href="?tab=all">All</a>
+</div>
+
+<section class="panel" aria-label="Reservation list">
+  {% if page.object_list %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle" id="myTable" data-url-poll="{% url 'api_my_reservations' %}">
+      <thead><tr><th scope="col">Resource</th><th scope="col">When</th><th scope="col">Purpose</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>
+      {% for r in page.object_list %}
+        <tr data-id="{{ r.pk }}" data-name="{{ r.resource.name }}" data-status="{{ r.status }}">
+          <td><a class="fw-bold" href="{% url 'resource_detail' r.resource_id %}">{{ r.resource.name }}</a><span class="cell-sub">{{ r.resource.building.name }}</span></td>
+          <td>{{ r.start_time|date:"D, M j, Y" }}<span class="cell-sub">{{ r.start_time|time:"g:i A" }} to {{ r.end_time|time:"g:i A" }}</span></td>
+          <td>{{ r.purpose }}</td>
+          <td><span data-slot="badge">{% status_badge r.status r.get_status_display %}</span><span class="cell-sub" data-slot="remarks">{{ r.review_remarks }}</span></td>
+          <td class="text-end">{% if r.is_cancellable %}<button class="btn btn-sm btn-outline-danger" type="button" data-cancel>Cancel</button>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty"><h3 class="h5">No reservations in this view</h3><p>Browse rooms and equipment to make your first request.</p><a class="btn btn-primary" href="{% url 'resource_list' %}">Browse resources</a></div>
+  {% endif %}
+</section>
+{% include "partials/_pagination.html" %}
+{% endblock %}
+
+{% block modals %}
+<div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h2 class="modal-title h5" id="cancelTitle">Cancel this reservation?</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body"><p class="mb-0">Your request for <strong id="cancelName"></strong> will be cancelled and the time slot will open up for others.</p><div class="alert alert-danger d-none mt-3 mb-0" id="cancelError" role="alert"></div></div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Keep it</button><button type="button" class="btn btn-danger" id="cancelConfirm">Cancel reservation</button></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/my_reservations.js' %}"></script>{% endblock %}

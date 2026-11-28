@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% load static campus %}
+{% block title %}{{ resource.name }}{% endblock %}
+{% block content %}
+<nav aria-label="Breadcrumb" class="mt-3"><ol class="breadcrumb mb-0">
+  <li class="breadcrumb-item"><a href="{% url 'resource_list' %}">Browse</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ resource.name }}</li></ol></nav>
+
+<div class="page-head">
+  <div>
+    <h1>{{ resource.name }}</h1>
+    <p class="text-muted mb-0">{{ resource.category.name }} - {{ resource.building.name }}{% if resource.location_detail %}, {{ resource.location_detail }}{% endif %}{% if not resource.is_equipment %} - holds {{ resource.capacity }}{% endif %}</p>
+  </div>
+  {% status_badge resource.status resource.get_status_display %}
+</div>
+
+<div id="booking" class="row g-4"
+     data-resource="{{ resource.pk }}" data-equipment="{{ resource.is_equipment|yesno:'1,0' }}" data-capacity="{{ resource.capacity }}"
+     data-open="{{ open_hour }}" data-close="{{ close_hour }}" data-max-hours="{{ max_hours }}"
+     data-manager="{{ user.is_manager|yesno:'1,0' }}"
+     data-url-calendar="{% url 'api_calendar' %}" data-url-day="{% url 'api_day_schedule' %}" data-url-check="{% url 'api_availability' %}"
+     data-url-create="{% url 'reservation_create' %}" data-url-mine="{% url 'my_reservations' %}">
+
+  <div class="col-lg-7">
+    <section class="panel" aria-labelledby="cal-h">
+      <div class="panel-head"><h2 id="cal-h">Pick a day</h2><span class="text-muted small">Darker days have more bookings</span></div>
+      <div class="panel-body">
+        <div class="cal" id="calendar">
+          <div class="cal-head">
+            <button class="btn btn-outline-primary btn-sm" type="button" id="calPrev" aria-label="Previous month">Previous</button>
+            <h3 id="calTitle" aria-live="polite">Loading</h3>
+            <button class="btn btn-outline-primary btn-sm" type="button" id="calNext" aria-label="Next month">Next</button>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel mt-4" aria-labelledby="day-h">
+      <div class="panel-head"><h2 id="day-h">Schedule for <span id="dayLabel">today</span></h2></div>
+      <div class="panel-body">
+        <div class="strip" id="strip">
+          <div class="strip-track" id="stripTrack" role="img" aria-label="Day schedule"></div>
+          <div class="strip-scale" id="stripScale" aria-hidden="true"></div>
+        </div>
+        <ul class="legend" aria-label="Legend">
+          <li><i class="k-free"></i>Free</li><li><i class="k-booked"></i>Approved</li><li><i class="k-pending"></i>Waiting for review</li><li><i class="k-pick"></i>Your selection</li>
+        </ul>
+        <ul class="list-unstyled mt-3 mb-0" id="dayList" aria-live="polite"></ul>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-lg-5">
+    {% if can_book %}
+    <section class="panel" aria-labelledby="req-h">
+      <div class="panel-head"><h2 id="req-h">Request this {% if resource.is_equipment %}equipment{% else %}room{% endif %}</h2></div>
+      <div class="panel-body">
+        <form id="bookingForm" method="post" action="{% url 'reservation_create' %}" novalidate data-validate>
+          {% csrf_token %}
+          <input type="hidden" name="resource" value="{{ resource.pk }}">
+          <div class="mb-3">
+            <label class="form-label" for="id_start_time">Starts <span class="required-mark" aria-hidden="true">*</span></label>
+            <input class="form-control" type="datetime-local" id="id_start_time" name="start_time" required step="900">
+            <div class="invalid-feedback"></div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="id_end_time">Ends <span class="required-mark" aria-hidden="true">*</span></label>
+            <input class="form-control" type="datetime-local" id="id_end_time" name="end_time" required step="900">
+            <div class="invalid-feedback"></div>
+            <div class="form-text">Open {{ open_hour }}:00 to {{ close_hour }}:00, up to {{ max_hours }} hours, same day.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="id_purpose">What is it for? <span class="required-mark" aria-hidden="true">*</span></label>
+            <input class="form-control" type="text" id="id_purpose" name="purpose" required minlength="5" maxlength="255" placeholder="Group study for Data Structures">
+            <div class="invalid-feedback"></div>
+          </div>
+          {% if resource.is_equipment %}
+          <input type="hidden" name="attendees" value="1">
+          {% else %}
+          <div class="mb-3">
+            <label class="form-label" for="id_attendees">How many people? <span class="required-mark" aria-hidden="true">*</span></label>
+            <input class="form-control" type="number" id="id_attendees" name="attendees" required min="1" max="{{ resource.capacity }}" value="1" inputmode="numeric">
+            <div class="invalid-feedback"></div>
+            <div class="form-text">This room holds {{ resource.capacity }}.</div>
+          </div>
+          {% endif %}
+          <div id="checkResult" class="check-result mb-3" role="status" aria-live="polite">Choose a start and end time to check this slot.</div>
+          <div id="formAlert" class="alert alert-danger d-none" role="alert"></div>
+          <button class="btn btn-primary w-100" type="submit" id="submitBtn">Send request</button>
+        </form>
+      </div>
+    </section>
+    {% elif user.is_requester %}
+    <div class="alert alert-warning" role="status"><strong>{{ resource.name }} cannot be booked right now.</strong> It is {{ resource.get_status_display|lower }}. Check back later or pick another resource.</div>
+    {% else %}
+    <div class="alert alert-info" role="status">You are viewing this as {{ user.get_role_display|lower }}. The schedule shows who booked each slot. Review requests from the <a href="{% url 'manage_reservations' %}">Requests page</a>.</div>
+    {% endif %}
+
+    <section class="panel mt-4" aria-labelledby="about-h">
+      <div class="panel-head"><h2 id="about-h">About</h2></div>
+      <div class="panel-body">
+        <p>{{ resource.description|default:"No description yet." }}</p>
+        {% if resource.asset_tag %}<p class="mb-2"><strong>Asset tag:</strong> {{ resource.asset_tag }}</p>{% endif %}
+        {% if latest_log %}<p class="mb-2"><strong>Last condition check:</strong> {% status_badge latest_log.condition latest_log.get_condition_display %} <span class="cell-sub">{{ latest_log.created_at|date:"M j, Y" }}</span></p>{% endif %}
+        {% if user.is_requester %}<a href="{% url 'maintenance_list' %}?resource={{ resource.pk }}">Report a problem with this {% if resource.is_equipment %}equipment{% else %}room{% endif %}</a>{% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/forms.js' %}"></script><script src="{% static 'js/booking.js' %}"></script>{% endblock %}
