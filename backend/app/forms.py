@@ -37,8 +37,8 @@ class LoginForm(AuthenticationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         style_widgets(self)
+        self.fields["username"].widget.attrs.pop("autofocus", None)
         self.fields["username"].widget.attrs.update({
-            "autofocus": True,
             "autocomplete": "username",
             "placeholder": "Enter your username",
         })
