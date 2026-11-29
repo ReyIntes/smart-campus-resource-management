@@ -21,7 +21,7 @@ from django.utils import timezone
 from . import services
 from .models import (
     AuditLog, Building, Department, EquipmentConditionLog, MaintenanceRequest,
-    Reservation, Resource, ResourceCategory, User,
+    Notification, Reservation, Resource, ResourceCategory, User,
 )
 
 PASSWORD = "Str0ng-Pass-2026!"
@@ -77,6 +77,18 @@ class BaseTestCase(TestCase):
 
 # ---------------------------------------------------------------------------
 class RoleBasedAccessTests(BaseTestCase):
+    def test_policy_pages_are_public_and_render_draft_notice(self):
+        for name, title in (
+            ("terms_and_conditions", "Terms and Conditions"),
+            ("cookie_policy", "Cookie Policy"),
+            ("privacy_policy", "Privacy Policy"),
+        ):
+            with self.subTest(page=name):
+                response = self.client.get(reverse(name))
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, title)
+                self.assertContains(response, "Draft for review")
+
     def test_anonymous_users_are_redirected_to_login(self):
         for name in ("home", "resource_list", "my_reservations", "manage_dashboard", "api_resources", "manage_audit"):
             resp = self.client.get(reverse(name))
@@ -105,6 +117,14 @@ class RoleBasedAccessTests(BaseTestCase):
             self.assertEqual(self.client.get(reverse(name)).status_code, 403, name)
         self.assertEqual(self.client.get(reverse("resource_edit", args=[self.room.pk])).status_code, 403)
         self.assertEqual(self.client.post(reverse("api_resource_delete", args=[self.room.pk])).status_code, 403)
+
+    def test_breadcrumb_matches_active_navigation_item(self):
+        self.login(self.admin)
+        response = self.client.get(reverse("manage_reports"))
+        self.assertContains(
+            response,
+            '<nav class="portal-breadcrumb" aria-label="Breadcrumb"><span>Reports</span></nav>',
+        )
 
     def test_managers_cannot_use_requester_only_pages(self):
         self.login(self.admin)
@@ -404,6 +424,111 @@ class ReviewWorkflowTests(BaseTestCase):
         self.login(self.admin)
         self.assertContains(self.client.get(reverse("manage_reservations")), "Approve")
         self.assertContains(self.client.get(reverse("manage_reservations"), {"status": "ALL", "q": "student"}), "Student")
+
+
+# ---------------------------------------------------------------------------
+class NotificationTests(BaseTestCase):
+    def test_reservation_submission_and_review_notify_the_right_users(self):
+        reservation = services.create_reservation(
+            requester=self.student,
+            resource=self.room,
+            start=slot()[0],
+            end=slot()[1],
+            purpose="Notification test",
+            attendees=2,
+        )
+
+        self.login(self.admin)
+        manager_feed = self.client.get(reverse("api_notifications")).json()
+        self.assertEqual(manager_feed["notifications"][0]["title"], "New reservation request")
+
+        response = self.post_json(
+            reverse("api_review", args=[reservation.pk]),
+            {"action": "approve"},
+        )
+        self.assertEqual(response.status_code, 200)
+
+        self.login(self.student)
+        requester_feed = self.client.get(reverse("api_notifications")).json()
+        self.assertEqual(requester_feed["notifications"][0]["title"], "Reservation approved")
+        self.assertIn(self.room.name, requester_feed["notifications"][0]["message"])
+
+    def test_maintenance_report_and_status_changes_create_notifications(self):
+        self.login(self.student)
+        response = self.client.post(reverse("maintenance_list"), {
+            "resource": self.room.pk,
+            "title": "Broken chair",
+            "description": "Two chairs are broken.",
+            "priority": "LOW",
+        })
+        self.assertEqual(response.status_code, 302)
+        maintenance_request = MaintenanceRequest.objects.get()
+
+        self.login(self.custodian)
+        manager_feed = self.client.get(reverse("api_notifications")).json()
+        self.assertEqual(manager_feed["notifications"][0]["title"], "New maintenance report")
+        self.assertEqual(
+            self.post_json(
+                reverse("api_maintenance_status", args=[maintenance_request.pk]),
+                {"status": "IN_PROGRESS"},
+            ).status_code,
+            200,
+        )
+
+        self.login(self.student)
+        requester_feed = self.client.get(reverse("api_notifications")).json()
+        self.assertEqual(requester_feed["notifications"][0]["title"], "Maintenance report updated")
+
+    def test_notifications_are_private_and_can_be_marked_read(self):
+        own = Notification.objects.create(
+            recipient=self.student,
+            kind="reservation",
+            title="Your reservation",
+            message="A reservation update.",
+            url=reverse("my_reservations"),
+        )
+        other = Notification.objects.create(
+            recipient=self.student2,
+            kind="reservation",
+            title="Private to another user",
+            message="This should not be visible.",
+            url=reverse("my_reservations"),
+        )
+        self.login(self.student)
+
+        feed = self.client.get(reverse("api_notifications"))
+        self.assertEqual(feed.status_code, 200)
+        self.assertEqual(feed.json()["unread_count"], 1)
+        self.assertEqual([item["id"] for item in feed.json()["notifications"]], [own.pk])
+
+        other_attempt = self.post_json(reverse("api_notification_read"), {"id": other.pk})
+        self.assertEqual(other_attempt.status_code, 200)
+        self.assertEqual(other_attempt.json()["unread_count"], 1)
+        other.refresh_from_db()
+        self.assertIsNone(other.read_at)
+
+        marked = self.post_json(reverse("api_notification_read"), {"id": own.pk})
+        self.assertEqual(marked.status_code, 200)
+        self.assertEqual(marked.json()["unread_count"], 0)
+        own.refresh_from_db()
+        other.refresh_from_db()
+        self.assertIsNotNone(own.read_at)
+        self.assertIsNone(other.read_at)
+
+    def test_read_all_marks_only_current_users_notifications(self):
+        notification = Notification.objects.create(
+            recipient=self.student,
+            kind="maintenance",
+            title="Report update",
+            message="Resolved.",
+            url=reverse("maintenance_list"),
+        )
+        self.login(self.student)
+        response = self.post_json(reverse("api_notification_read"), {"all": True})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["unread_count"], 0)
+        notification.refresh_from_db()
+        self.assertIsNotNone(notification.read_at)
 
 
 # ---------------------------------------------------------------------------

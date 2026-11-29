@@ -31,6 +31,7 @@ from .models import (
     Resource,
     ResourceCategory,
 )
+from .notifications import maintenance_reported
 from .services import BookingError
 from .utils import form_errors, reservation_dict, to_input_value, wants_json
 
@@ -60,6 +61,61 @@ def register(request):
         messages.success(request, f"Welcome, {user.first_name}. Your account is ready.")
         return redirect("home")
     return render(request, "registration/register.html", {"form": form})
+
+
+POLICY_PAGES = {
+    "terms": {
+        "title": "Terms and Conditions",
+        "intro": "These draft terms describe expected use of the Smart Campus Resource Management System. They must be reviewed and approved by the university before being treated as official terms.",
+        "sections": [
+            {"heading": "Using your account", "paragraphs": ["Use only an account assigned or registered for you, keep your sign-in details secure, and provide accurate information. Your access and available actions depend on your assigned campus role."]},
+            {"heading": "Reservations and resources", "paragraphs": ["A reservation request is subject to review and is not approved until its status says Approved. Resource availability and schedules may change; follow any instructions provided by the facility administrator or custodian.", "Use rooms and equipment responsibly, only for the stated purpose, and report damage or maintenance issues through the system."]},
+            {"heading": "Acceptable use", "paragraphs": ["Do not attempt to access another person's account or information, bypass access controls, interfere with service operation, or submit false or abusive content."]},
+            {"heading": "Review before publication", "paragraphs": ["The university should add its official contact information, governing policies, dispute process, and any applicable legal terms before publishing this draft."]},
+        ],
+    },
+    "cookies": {
+        "title": "Cookie Policy",
+        "intro": "This draft explains the browser storage currently used by this application. Confirm the final wording with the university before publication.",
+        "sections": [
+            {"heading": "Essential cookies", "paragraphs": ["Django uses a session cookie to keep you signed in and a CSRF cookie to protect form submissions. These support core application functions. The session cookie is configured to expire after eight hours."]},
+            {"heading": "Appearance preference", "paragraphs": ["The light or dark appearance choice is saved in your browser's local storage under smart-campus-theme. This is browser storage, not a cookie, and is used to remember your display preference."]},
+            {"heading": "Managing browser storage", "paragraphs": ["You can clear cookies and local storage through your browser settings. Clearing the session cookie signs you out; clearing the appearance preference resets the theme choice."]},
+            {"heading": "Review before publication", "paragraphs": ["This description reflects the application code at the time it was written. Review it if analytics, embedded services, or other browser storage are added."]},
+        ],
+    },
+    "privacy": {
+        "title": "Privacy Policy",
+        "intro": "This draft summarizes information the application is designed to process. It is not an official university privacy notice and requires review by the university's privacy officer before publication.",
+        "sections": [
+            {"heading": "Information in the system", "paragraphs": ["Account records may include your name, username, email address, campus role, department, and student or employee ID. Reservation and maintenance records may include the resource, schedule, purpose, attendance count, request status, and review remarks.", "Administrative audit records may include a username, IP address, request path and method, result, and recorded action details."]},
+            {"heading": "How information is used", "paragraphs": ["The application uses account and request information to manage access, facility reservations, resource condition, maintenance workflows, operational reports, and security auditing."]},
+            {"heading": "Access and retention", "paragraphs": ["Access to information is controlled by application roles. The application does not define a complete retention schedule or privacy-request process; the university must set and publish those requirements."]},
+            {"heading": "Questions and requests", "paragraphs": ["Before publication, provide the university office and contact details for privacy questions, access or correction requests, retention questions, and complaints."]},
+        ],
+    },
+}
+
+
+def policy_page(request, policy_key):
+    policy = POLICY_PAGES.get(policy_key)
+    if policy is None:
+        from django.http import Http404
+
+        raise Http404("Policy page not found.")
+    return render(request, "policies/page.html", {"policy": policy})
+
+
+def terms_and_conditions(request):
+    return policy_page(request, "terms")
+
+
+def cookie_policy(request):
+    return policy_page(request, "cookies")
+
+
+def privacy_policy(request):
+    return policy_page(request, "privacy")
 
 
 # ---------------------------------------------------------------------------
@@ -170,6 +226,8 @@ def maintenance_list(request):
         req = form.save(commit=False)
         req.reported_by = request.user
         req.save()
+        req = MaintenanceRequest.objects.select_related("resource").get(pk=req.pk)
+        maintenance_reported(req)
         messages.success(request, "Report sent. The facilities team can now see it.")
         return redirect("maintenance_list")
     mine = MaintenanceRequest.objects.filter(reported_by=request.user).select_related("resource__building")

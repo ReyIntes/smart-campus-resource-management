@@ -3,7 +3,10 @@
 {% block title %}Home{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><h1>Hello, {{ user.first_name|default:user.username }}</h1><p class="text-muted">Here is where your reservations stand.</p></div>
+  <div class="portal-page-heading">
+    <span class="portal-page-avatar" aria-hidden="true">{{ user.display_name|slice:":1"|upper }}</span>
+    <div><h1>Dashboard</h1><p><strong>{{ user.display_name }}</strong><br>Campus resource reservations and facility status.</p></div>
+  </div>
   <a class="btn btn-primary" href="{% url 'resource_list' %}">Find a room or equipment</a>
 </div>
 

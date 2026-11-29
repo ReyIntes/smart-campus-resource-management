@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ policy.title }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'home' %}">Home</a> / <span>{{ policy.title }}</span>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ policy.title }}</h1>
+    <p class="text-muted">Smart Campus Resource Management System</p>
+  </div>
+</div>
+<section class="panel policy-panel" aria-label="{{ policy.title }}">
+  <div class="panel-body">
+    <p class="policy-draft"><strong>Draft for review</strong> — This page is informational and is not an approved university policy.</p>
+    <p class="policy-intro">{{ policy.intro }}</p>
+    {% for section in policy.sections %}
+    <section class="policy-section" aria-labelledby="policy-section-{{ forloop.counter }}">
+      <h2 id="policy-section-{{ forloop.counter }}">{{ section.heading }}</h2>
+      {% for paragraph in section.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+    </section>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

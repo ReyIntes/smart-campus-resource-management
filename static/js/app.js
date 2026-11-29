@@ -79,9 +79,162 @@
     });
   }
 
+  function notificationTime(value) {
+    var date = new Date(value);
+    return Number.isNaN(date.getTime()) ? '' : date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  }
+
+  function initializeNotifications() {
+    var toggle = document.querySelector('[data-notifications-toggle]');
+    var panel = document.querySelector('[data-notifications-panel]');
+    if (!toggle || !panel) return;
+
+    var list = panel.querySelector('[data-notifications-list]');
+    var countBadge = toggle.querySelector('[data-notification-count]');
+    var summary = panel.querySelector('[data-notification-summary]');
+    var readAll = panel.querySelector('[data-notifications-read-all]');
+    var listUrl = toggle.getAttribute('data-notifications-url');
+    var readUrl = toggle.getAttribute('data-notifications-read-url');
+
+    function showMessage(message, kind) {
+      list.textContent = '';
+      list.appendChild(el('p', { 'class': 'notification-empty' + (kind === 'error' ? ' is-error' : ''), role: kind === 'error' ? 'alert' : 'status', text: message }));
+    }
+
+    function updateUnreadCount(count) {
+      count = Number.isFinite(count) ? Math.max(0, count) : 0;
+      countBadge.hidden = count === 0;
+      countBadge.textContent = count > 99 ? '99+' : String(count);
+      toggle.setAttribute('aria-label', count ? 'Notifications, ' + count + ' unread' : 'Notifications');
+      readAll.hidden = count === 0;
+      summary.textContent = count ? count + ' unread update' + (count === 1 ? '' : 's') : 'You are all caught up';
+    }
+
+    function renderNotifications(items) {
+      list.textContent = '';
+      if (!items.length) {
+        showMessage('You have no notifications yet.');
+        return;
+      }
+
+      items.forEach(function (item) {
+        var destination = new URL(item.url, window.location.origin);
+        if (destination.origin !== window.location.origin) return;
+        var link = el('a', { 'class': 'notification-item' + (item.read ? '' : ' is-unread'), href: destination.href });
+        var content = el('span', { 'class': 'notification-item-content' });
+        content.appendChild(el('strong', { text: item.title }));
+        content.appendChild(el('span', { 'class': 'notification-message', text: item.message }));
+        content.appendChild(el('time', { 'class': 'notification-time', datetime: item.created_at, text: notificationTime(item.created_at) }));
+        link.appendChild(content);
+        if (!item.read) link.appendChild(el('span', { 'class': 'notification-unread-dot', 'aria-label': 'Unread' }));
+        link.addEventListener('click', function (event) {
+          event.preventDefault();
+          markRead({ id: item.id }).then(function () {
+            window.location.assign(link.href);
+          }).catch(function (error) {
+            toast(error.message, 'error');
+            window.location.assign(link.href);
+          });
+        });
+        list.appendChild(link);
+      });
+    }
+
+    async function loadNotifications() {
+      try {
+        var result = await api(listUrl);
+        updateUnreadCount(result.unread_count);
+        renderNotifications(result.notifications);
+      } catch (error) {
+        showMessage('Could not load notifications. ' + error.message, 'error');
+      }
+    }
+
+    async function markRead(payload) {
+      var result = await api(readUrl, { method: 'POST', json: payload });
+      updateUnreadCount(result.unread_count);
+      return result;
+    }
+
+    function closePanel() {
+      panel.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+
+    toggle.addEventListener('click', function () {
+      var opening = panel.hidden;
+      panel.hidden = !opening;
+      toggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      if (opening) loadNotifications();
+    });
+
+    readAll.addEventListener('click', function () {
+      readAll.disabled = true;
+      markRead({ all: true }).then(loadNotifications).catch(function (error) {
+        showMessage('Could not mark notifications as read. ' + error.message, 'error');
+      }).finally(function () {
+        readAll.disabled = false;
+      });
+    });
+
+    document.addEventListener('pointerdown', function (event) {
+      if (!panel.hidden && !panel.contains(event.target) && !toggle.contains(event.target)) closePanel();
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !panel.hidden) {
+        closePanel();
+        toggle.focus();
+      }
+    });
+
+    loadNotifications();
+    window.setInterval(function () {
+      if (!document.hidden) loadNotifications();
+    }, 45000);
+  }
+
   // Django messages rendered in the page become Bootstrap toasts
   document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('[data-sc-toast]').forEach(function (n) { new bootstrap.Toast(n).show(); });
+
+    var themeButton = document.querySelector('[data-theme-toggle]');
+    var sidebarButton = document.querySelector('[data-sidebar-toggle]');
+    var passwordToggle = document.querySelector('[data-password-toggle]');
+    var savedTheme = localStorage.getItem('smart-campus-theme');
+    if (savedTheme === 'dark') document.body.classList.add('portal-dark');
+    if (sidebarButton) {
+      sidebarButton.setAttribute('aria-expanded', 'true');
+      sidebarButton.setAttribute('aria-label', 'Collapse sidebar');
+      sidebarButton.addEventListener('click', function () {
+        document.body.classList.toggle('portal-sidebar-collapsed');
+        var collapsed = document.body.classList.contains('portal-sidebar-collapsed');
+        sidebarButton.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        sidebarButton.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+      });
+    }
+    if (passwordToggle) {
+      var passwordField = document.getElementById('id_password');
+      if (passwordField) {
+        passwordToggle.addEventListener('click', function () {
+          var visible = passwordField.type === 'password';
+          passwordField.type = visible ? 'text' : 'password';
+          passwordToggle.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+          passwordToggle.setAttribute('aria-pressed', visible ? 'true' : 'false');
+          passwordToggle.setAttribute('data-visible', visible ? 'true' : 'false');
+        });
+      }
+    }
+    if (themeButton) {
+      themeButton.setAttribute('aria-label', document.body.classList.contains('portal-dark') ? 'Switch to light mode' : 'Switch to dark mode');
+      themeButton.addEventListener('click', function () {
+        document.body.classList.toggle('portal-dark');
+        var dark = document.body.classList.contains('portal-dark');
+        localStorage.setItem('smart-campus-theme', dark ? 'dark' : 'light');
+        themeButton.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+        document.dispatchEvent(new CustomEvent('sc:themechange', { detail: { theme: dark ? 'dark' : 'light' } }));
+      });
+    }
+    initializeNotifications();
   });
 
   window.SC = { api: api, el: el, toast: toast, setBadge: setBadge, debounce: debounce, setPendingBadge: setPendingBadge, csrfToken: csrfToken };
