@@ -3,6 +3,7 @@ import calendar as pycalendar
 from datetime import datetime, timedelta
 
 from django.conf import settings
+from django.contrib.auth.decorators import login_required
 from django.db.models import ProtectedError, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
@@ -11,7 +12,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from . import services
 from .decorators import admin_required, manager_required, requester_required
-from .models import MaintenanceRequest, Reservation, Resource
+from .models import MaintenanceRequest, Notification, Reservation, Resource
 from .services import BookingError
 from .utils import (
     fmt_date,
@@ -29,6 +30,49 @@ from .utils import (
 # ---------------------------------------------------------------------------
 # Browsing (any signed-in user)
 # ---------------------------------------------------------------------------
+@require_GET
+@login_required
+def api_notifications(request):
+    """Return the signed-in user's recent notifications and unread count."""
+    notifications = Notification.objects.filter(recipient=request.user)
+    items = notifications[:25]
+    return JsonResponse({
+        "ok": True,
+        "unread_count": notifications.filter(read_at__isnull=True).count(),
+        "notifications": [
+            {
+                "id": item.pk,
+                "kind": item.kind,
+                "title": item.title,
+                "message": item.message,
+                "url": item.url,
+                "created_at": item.created_at.isoformat(),
+                "read": item.read_at is not None,
+            }
+            for item in items
+        ],
+    })
+
+
+@require_POST
+@login_required
+def api_notification_read(request):
+    """Mark one notification or all of the current user's notifications as read."""
+    data = read_json(request)
+    if data is None:
+        return json_error("Send valid JSON.")
+
+    notifications = Notification.objects.filter(recipient=request.user, read_at__isnull=True)
+    if data.get("all") is True:
+        notifications.update(read_at=timezone.now())
+    else:
+        notification_id = data.get("id")
+        if type(notification_id) is not int or notification_id < 1:
+            return json_error("Choose a valid notification.")
+        notifications.filter(pk=notification_id).update(read_at=timezone.now())
+
+    unread_count = Notification.objects.filter(recipient=request.user, read_at__isnull=True).count()
+    return JsonResponse({"ok": True, "unread_count": unread_count})
 @require_GET
 def api_resources(request):
     """Live search + filters for the resource catalogue."""

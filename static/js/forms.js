@@ -5,8 +5,23 @@
   'use strict';
 
   function feedbackFor(control) {
-    var box = control.parentElement.querySelector('.invalid-feedback');
-    if (!box) { box = SC_el('div', { 'class': 'invalid-feedback' }); control.insertAdjacentElement('afterend', box); }
+    var field = control.closest('.auth-form-field');
+    var box;
+    if (field) {
+      for (var i = 0; i < field.children.length; i++) {
+        if (field.children[i].classList.contains('invalid-feedback')) {
+          box = field.children[i];
+          break;
+        }
+      }
+    } else {
+      box = control.parentElement.querySelector('.invalid-feedback');
+    }
+    if (!box) {
+      box = SC_el('div', { 'class': 'invalid-feedback' });
+      var group = control.closest('.auth-input-wrap');
+      (group || control).insertAdjacentElement('afterend', box);
+    }
     return box;
   }
   function SC_el(tag, attrs) { var n = document.createElement(tag); n.className = attrs['class'] || ''; return n; }
@@ -31,7 +46,13 @@
     control.classList.toggle('is-valid', ok && control.value !== '' && control.dataset.touched === '1');
     var box = feedbackFor(control);
     box.textContent = ok ? '' : friendlyMessage(control);
-    if (!ok) control.setAttribute('aria-describedby', (control.id || '') + '_fb'), box.id = (control.id || '') + '_fb';
+    box.classList.toggle('d-block', !ok);
+    if (!ok) {
+      box.id = (control.id || '') + '_fb';
+      control.setAttribute('aria-describedby', box.id);
+    } else if (control.getAttribute('aria-describedby') === box.id) {
+      control.removeAttribute('aria-describedby');
+    }
     return ok;
   }
 

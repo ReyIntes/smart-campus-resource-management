@@ -1,40 +1,76 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}Sign in{% endblock %}
+{% block body_class %}login-page{% endblock %}
 {% block content_wrap %}
-<div class="auth">
-  <section class="auth-side" aria-label="About this system">
-    <h1>Find a free room. Book it in minutes.</h1>
-    <p>Reserve classrooms, laboratories and equipment, and see the decision as soon as a facility admin reviews your request.</p>
-    <div class="strip hero-strip" aria-hidden="true">
-      <div class="strip-track">
-        <div class="strip-block" style="left:7.1%;width:14.3%">8:00 - 10:00</div>
-        <div class="strip-block" style="left:25%;width:10.7%"></div>
-        <div class="strip-block is-free" style="left:42.9%;width:14.3%">Free</div>
-        <div class="strip-block" style="left:57.1%;width:17.9%"></div>
-        <div class="strip-block" style="left:78.6%;width:14.3%"></div>
-      </div>
-      <div class="strip-scale"><span style="left:0">7 AM</span><span style="left:28.6%">11 AM</span><span style="left:57.1%">3 PM</span><span style="left:100%">9 PM</span></div>
+<div class="auth-landing">
+  <section class="auth-side" aria-label="About Smart Campus">
+    <div class="auth-hero-content">
+      <a class="auth-brand" href="{% url 'login' %}" aria-label="Smart Campus home">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 18 20 5l16 13M8 16v19h24V16M5 35h30"/><path d="M16 35V23h8v12"/><path class="auth-brand-accent" d="M12 20h3v3h-3zM25 20h3v3h-3z"/></svg>
+        <span class="auth-brand-divider" aria-hidden="true"></span>
+        <span class="auth-brand-name">Smart<span>Campus</span></span>
+      </a>
+      <h1>Find a free room.<br>Book it in <span>minutes.</span></h1>
+      <p class="auth-intro">Reserve classrooms, laboratories and equipment, and see the decision as soon as a facility admin reviews your request.</p>
+      <ul class="auth-benefits" aria-label="Smart Campus benefits">
+        <li>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="6" width="24" height="23" rx="3"/><path d="M10 3v7M22 3v7M4 13h24M10 18h3M19 18h3M10 23h3"/></svg>
+          <span>Easy<br>Booking</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m18 2-14 17h10l-1 11 15-19H17z"/></svg>
+          <span>Instant<br>Updates</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 3 12 5v8c0 7-5 11-12 14C9 27 4 23 4 16V8z"/><path d="m10 16 4 4 8-9"/></svg>
+          <span>Secure<br>&amp; Reliable</span>
+        </li>
+      </ul>
     </div>
   </section>
 
   <section class="auth-main" aria-labelledby="signin-title">
     <div class="auth-box">
-      <h2 id="signin-title" class="h3 mb-1">Sign in</h2>
-      <p class="text-muted">Use your campus account.</p>
+      <div class="auth-user-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48"><circle cx="24" cy="16" r="8"/><path d="M9 41c0-8 6-13 15-13s15 5 15 13z"/></svg>
+      </div>
+      <h2 id="signin-title">Sign in</h2>
+      <p class="auth-card-subtitle">Use your campus account.</p>
       <form method="post" novalidate data-validate>
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ next }}">
         {% if form.non_field_errors %}
           <div class="alert alert-danger" role="alert">{{ form.non_field_errors|join:" " }}</div>
         {% endif %}
-        {% include "partials/_field.html" with field=form.username %}
-        {% include "partials/_field.html" with field=form.password %}
-        <button class="btn btn-primary w-100 mt-2" type="submit">Sign in</button>
+        <div class="auth-form-field">
+          <label for="{{ form.username.id_for_label }}" class="form-label">Username<span class="required-mark" aria-hidden="true"> *</span></label>
+          <div class="auth-input-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c0-4 3-6.5 7.5-6.5s7.5 2.5 7.5 6.5z"/></svg>
+            {{ form.username }}
+          </div>
+          {% if form.username.errors %}<div class="invalid-feedback d-block">{{ form.username.errors|join:" " }}</div>{% endif %}
+        </div>
+        <div class="auth-form-field">
+          <label for="{{ form.password.id_for_label }}" class="form-label">Password<span class="required-mark" aria-hidden="true"> *</span></label>
+          <div class="auth-input-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+            {{ form.password }}
+            <button type="button" class="auth-password-toggle" data-password-toggle aria-label="Show password">
+              <svg class="auth-eye-hide" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c5.5 0 9 5.5 9 7a9.5 9.5 0 0 1-3.1 4.3M6.2 6.2C3.9 7.6 2 10.5 2 12c0 1.5 3.5 7 10 7a10 10 0 0 0 3-.5"/></svg>
+              <svg class="auth-eye-show" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          {% if form.password.errors %}<div class="invalid-feedback d-block">{{ form.password.errors|join:" " }}</div>{% endif %}
+        </div>
+        <button class="btn auth-submit w-100" type="submit">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l4 4-4 4M14 12H3"/></svg>
+          Sign in
+        </button>
       </form>
-      <p class="mt-4 mb-0">New student or faculty member? <a href="{% url 'register' %}">Create an account</a></p>
+      <p class="auth-register-prompt">New student or faculty member? <a href="{% url 'register' %}">Create an account</a></p>
     </div>
   </section>
 </div>
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/forms.js' %}"></script>{% endblock %}
+{% block scripts %}<script src="{% static 'js/forms.js' %}?v=2"></script>{% endblock %}

@@ -6,53 +6,105 @@
   <meta name="csrf-token" content="{{ csrf_token }}">
   <title>{% block title %}Smart Campus{% endblock %} | Smart Campus Resources</title>
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
-  <link rel="stylesheet" href="{% static 'css/app.css' %}">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2312273e'/%3E%3Crect x='6' y='9' width='20' height='4' fill='%23f2b705'/%3E%3Crect x='6' y='17' width='13' height='4' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=13">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23063a26'/%3E%3Crect x='6' y='9' width='20' height='4' fill='%23f6bf17'/%3E%3Crect x='6' y='17' width='13' height='4' fill='%23fff'/%3E%3C/svg%3E">
 </head>
-<body>
+<body class="{% if user.is_authenticated %}has-portal-nav {% endif %}{% block body_class %}{% endblock %}">
   <a class="skip-link" href="#main">Skip to main content</a>
 
-  <header>
-    <nav class="navbar navbar-expand-lg sc-nav" aria-label="Main navigation">
-      <div class="container-xl">
-        <a class="navbar-brand" href="{% url 'home' %}"><span class="sc-brand-mark" aria-hidden="true">S</span>Smart Campus</a>
-        {% if user.is_authenticated %}
-        <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#navDrawer" aria-controls="navDrawer" aria-label="Open menu">
-          <span class="navbar-toggler-icon"></span>
+  {% if user.is_authenticated %}
+  <header class="portal-topbar">
+    <div class="portal-topbar-start">
+      <button class="portal-icon-button portal-mobile-sidebar-toggle" type="button" data-bs-toggle="offcanvas" data-bs-target="#navDrawer" aria-controls="navDrawer" aria-label="Open navigation menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 7 7-7 7M14 5l7 7-7 7"/></svg>
+      </button>
+      <button class="portal-icon-button portal-desktop-sidebar-toggle" type="button" data-sidebar-toggle aria-expanded="true" aria-label="Collapse sidebar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 7 7-7 7M14 5l7 7-7 7"/></svg>
+      </button>
+      <nav class="portal-breadcrumb" aria-label="Breadcrumb">{% block breadcrumb %}<span>{{ active_nav_label|default:"Dashboard" }}</span>{% endblock %}</nav>
+    </div>
+    <div class="portal-topbar-actions">
+      <div class="portal-notifications">
+        <button class="portal-icon-button portal-notifications-toggle" type="button" data-notifications-toggle data-notifications-url="{% url 'api_notifications' %}" data-notifications-read-url="{% url 'api_notification_read' %}" aria-expanded="false" aria-controls="notificationPanel" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+          <span class="notification-badge" data-notification-count hidden></span>
         </button>
-        <div class="offcanvas offcanvas-end text-bg-dark sc-drawer" tabindex="-1" id="navDrawer" aria-labelledby="navDrawerLabel" style="--bs-offcanvas-bg:#12273e; --bs-offcanvas-color:#fff; --bs-offcanvas-width: 300px;">
-          <div class="offcanvas-header">
-            <h2 class="offcanvas-title h5 text-white" id="navDrawerLabel">Menu</h2>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close menu"></button>
+        <section class="notification-panel" id="notificationPanel" data-notifications-panel hidden aria-labelledby="notificationPanelTitle">
+          <div class="notification-panel-header">
+            <div><h2 id="notificationPanelTitle">Notifications</h2><p data-notification-summary>Updates about your campus activity</p></div>
+            <button type="button" class="notification-read-all" data-notifications-read-all hidden>Mark all as read</button>
           </div>
-          <div class="offcanvas-body d-lg-flex align-items-lg-center">
-            <ul class="navbar-nav me-auto gap-lg-1">
-              {% for item in nav_items %}
-              <li class="nav-item">
-                <a class="nav-link{% if item.active %} active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>
-                  {{ item.label }}{% if item.badge %} <span class="sc-count" data-pending-count>{{ item.badge }}</span>{% endif %}
-                </a>
-              </li>
-              {% endfor %}
-            </ul>
-            <div class="sc-user d-flex align-items-center gap-3 mt-4 mt-lg-0">
-              <span class="small">{{ user.display_name }}<br class="d-lg-none"><span class="d-none d-lg-inline"> - </span>{{ user.get_role_display }}</span>
-              <form method="post" action="{% url 'logout' %}">{% csrf_token %}
-                <button class="btn btn-sm btn-outline-light" type="submit">Sign out</button>
-              </form>
-            </div>
+          <div class="notification-list" data-notifications-list aria-live="polite">
+            <p class="notification-empty">Loading notifications...</p>
           </div>
-        </div>
-        {% endif %}
+        </section>
       </div>
-    </nav>
+      <button class="portal-icon-button portal-theme-button" type="button" aria-label="Switch to dark mode" data-theme-toggle>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 15.1A9 9 0 0 1 8.9 3.6 9 9 0 1 0 20.4 15.1Z"/></svg>
+      </button>
+    </div>
   </header>
+
+  <svg class="portal-icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="nav-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="11" width="7" height="10" rx="1"/><rect x="3" y="14" width="8" height="7" rx="1"/></symbol>
+    <symbol id="nav-requests" viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v5h5M10 13h6M10 17h6M4 7v14"/></symbol>
+    <symbol id="nav-resources" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h1M14 10h1M9 14h1M14 14h1M10 21v-3h4v3"/></symbol>
+    <symbol id="nav-conditions" viewBox="0 0 24 24"><path d="M12 3 4 6v5c0 5 3.4 8.3 8 10 4.6-1.7 8-5 8-10V6z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></symbol>
+    <symbol id="nav-maintenance" viewBox="0 0 24 24"><path d="M14 7a5 5 0 0 0-6.7 6.7L3 18l3 3 4.3-4.3A5 5 0 0 0 17 10l-3 3-3-3z"/></symbol>
+    <symbol id="nav-reports" viewBox="0 0 24 24"><path d="M4 20V4M4 20h17"/><path d="m7 15 4-4 3 2 6-7"/><path d="M16 6h4v4"/></symbol>
+    <symbol id="nav-audit" viewBox="0 0 24 24"><path d="M5 4h14v17H5zM9 4V2h6v2M8 9h8M8 13h8M8 17h5"/></symbol>
+  </svg>
+
+  <aside class="offcanvas offcanvas-start portal-drawer" tabindex="-1" id="navDrawer" aria-labelledby="navDrawerLabel">
+    <div class="portal-drawer-brand">
+      <a href="{% if user.is_manager %}{% url 'manage_dashboard' %}{% else %}{% url 'home' %}{% endif %}" class="portal-brand-link">
+        <span class="portal-brand-mark">S</span>
+        <span><strong>Smart Campus</strong><small>Campus Resources</small></span>
+      </a>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close menu"></button>
+    </div>
+    <div class="offcanvas-body portal-drawer-body">
+      <p class="portal-nav-section">Overview</p>
+      <nav aria-label="Sidebar navigation">
+        <ul class="portal-nav-list">
+          {% for item in nav_items %}
+          <li>
+            <a class="{% if item.active %}active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>
+              <svg class="portal-nav-icon" aria-hidden="true"><use href="#nav-{{ item.icon }}"></use></svg>
+              <span>{{ item.label }}</span>
+              {% if item.badge %}<span class="portal-nav-count" data-pending-count>{{ item.badge }}</span>{% endif %}
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </nav>
+      <div class="portal-user">
+        <span class="portal-avatar">{{ user.display_name|slice:":1"|upper }}</span>
+        <span class="portal-user-copy"><strong>{{ user.display_name }}</strong><small>{{ user.get_role_display }}</small></span>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+          <button class="portal-icon-button portal-signout" type="submit" aria-label="Sign out" title="Sign out">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6M15 16l4-4-4-4M8 12h11"/></svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </aside>
+  {% endif %}
 
   <main id="main" tabindex="-1">
     {% block content_wrap %}<div class="container-xl pb-5">{% block content %}{% endblock %}</div>{% endblock %}
   </main>
 
-  <footer class="footer"><div class="container-xl">ICT 07 Senior Project - Smart Campus Resource and Facility Management System</div></footer>
+  <footer class="footer">
+    <div class="container-xl footer-inner">
+      <span class="footer-copyright">ICT 07 Senior Project - Smart Campus Resource and Facility Management System</span>
+      <nav class="footer-links" aria-label="Legal information">
+        <a href="{% url 'terms_and_conditions' %}">Terms and Conditions</a>
+        <a href="{% url 'cookie_policy' %}">Cookie Policy</a>
+        <a href="{% url 'privacy_policy' %}">Privacy Policy</a>
+      </nav>
+    </div>
+  </footer>
 
   <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="false">
     {% for message in messages %}
@@ -65,7 +117,7 @@
   {% block modals %}{% endblock %}
 
   <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
-  <script src="{% static 'js/app.js' %}"></script>
+  <script src="{% static 'js/app.js' %}?v=4"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

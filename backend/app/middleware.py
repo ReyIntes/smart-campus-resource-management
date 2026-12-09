@@ -20,7 +20,13 @@ from . import audit
 
 STATIC_PREFIXES = ("/static/",)
 OPEN_PREFIXES = ("/static/", "/django-admin/")     # Django admin enforces its own login
-PUBLIC_PATHS = ("/login/", "/register/")
+PUBLIC_PATHS = (
+    "/login/",
+    "/register/",
+    "/terms-and-conditions/",
+    "/cookie-policy/",
+    "/privacy-policy/",
+)
 WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
 # Order matters: the first matching rule wins.

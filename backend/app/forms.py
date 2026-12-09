@@ -37,8 +37,15 @@ class LoginForm(AuthenticationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         style_widgets(self)
-        self.fields["username"].widget.attrs.update({"autofocus": True, "autocomplete": "username"})
-        self.fields["password"].widget.attrs.update({"autocomplete": "current-password"})
+        self.fields["username"].widget.attrs.pop("autofocus", None)
+        self.fields["username"].widget.attrs.update({
+            "autocomplete": "username",
+            "placeholder": "Enter your username",
+        })
+        self.fields["password"].widget.attrs.update({
+            "autocomplete": "current-password",
+            "placeholder": "Enter your password",
+        })
         self.error_messages["invalid_login"] = "That username and password do not match. Check both and try again."
 
 

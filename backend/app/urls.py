@@ -7,6 +7,9 @@ urlpatterns = [
     path("login/", views.SignInView.as_view(), name="login"),
     path("logout/", views.SignOutView.as_view(), name="logout"),
     path("register/", views.register, name="register"),
+    path("terms-and-conditions/", views.terms_and_conditions, name="terms_and_conditions"),
+    path("cookie-policy/", views.cookie_policy, name="cookie_policy"),
+    path("privacy-policy/", views.privacy_policy, name="privacy_policy"),
 
     # --- requester pages ---
     path("", views.home, name="home"),
@@ -31,6 +34,8 @@ urlpatterns = [
     path("manage/audit/", views.manage_audit, name="manage_audit"),
 
     # --- JSON API (fetch) ---
+    path("api/notifications/", api.api_notifications, name="api_notifications"),
+    path("api/notifications/read/", api.api_notification_read, name="api_notification_read"),
     path("api/resources/", api.api_resources, name="api_resources"),
     path("api/availability/", api.api_availability, name="api_availability"),
     path("api/calendar/", api.api_calendar, name="api_calendar"),

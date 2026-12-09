@@ -25,6 +25,7 @@ from .models import (
     Reservation,
     Resource,
 )
+from . import notifications
 
 MIN_BOOKING_MINUTES = 15
 
@@ -117,7 +118,7 @@ def create_reservation(*, requester, resource, start, end, purpose, attendees=1)
 
     try:
         with transaction.atomic():  # savepoint so a DB-level rejection can be reported cleanly
-            return Reservation.objects.create(
+            reservation = Reservation.objects.create(
                 resource=locked,
                 requester=requester,
                 start_time=start,
@@ -125,6 +126,8 @@ def create_reservation(*, requester, resource, start, end, purpose, attendees=1)
                 purpose=purpose.strip(),
                 attendees=attendees or 1,
             )
+            notifications.reservation_submitted(reservation)
+            return reservation
     except IntegrityError:
         raise BookingError("Someone just booked that slot. Pick a different time.")
 
@@ -163,6 +166,8 @@ def review_reservation(*, reservation_id, reviewer, action, remarks=""):
     reservation.reviewed_at = timezone.now()
     reservation.review_remarks = remarks[:255]
     reservation.save(update_fields=["status", "reviewed_by", "reviewed_at", "review_remarks", "updated_at"])
+    reservation = Reservation.objects.select_related("resource", "requester").get(pk=reservation.pk)
+    notifications.reservation_reviewed(reservation)
     return reservation
 
 
@@ -178,6 +183,9 @@ def cancel_reservation(*, reservation_id, user):
         raise BookingError("Only upcoming pending or approved reservations can be cancelled.")
     reservation.status = Reservation.Status.CANCELLED
     reservation.save(update_fields=["status", "updated_at"])
+    if user.is_requester:
+        reservation = Reservation.objects.select_related("resource", "requester").get(pk=reservation.pk)
+        notifications.reservation_cancelled(reservation)
     return reservation
 
 
@@ -197,13 +205,15 @@ def log_condition(*, resource, logged_by, condition, notes="", reservation=None)
         if resource.status == Resource.Status.AVAILABLE:
             resource.status = Resource.Status.MAINTENANCE
             resource.save(update_fields=["status", "updated_at"])
-        MaintenanceRequest.objects.create(
+        maintenance_request = MaintenanceRequest.objects.create(
             resource=resource,
             reported_by=logged_by,
             title=f"{log.get_condition_display()} after use",
             description=notes.strip() or "Reported from the post-use condition log.",
             priority=MaintenanceRequest.Priority.HIGH,
         )
+        maintenance_request = MaintenanceRequest.objects.select_related("resource").get(pk=maintenance_request.pk)
+        notifications.maintenance_reported(maintenance_request)
     return log
 
 
@@ -212,6 +222,7 @@ def set_maintenance_status(*, request_id, new_status, user):
     if new_status not in MaintenanceRequest.Status.values:
         raise BookingError("Unknown maintenance status.")
     req = MaintenanceRequest.objects.select_for_update().get(pk=request_id)
+    previous_status = req.status
     resource = Resource.objects.select_for_update().get(pk=req.resource_id)
     req.status = new_status
 
@@ -226,6 +237,10 @@ def set_maintenance_status(*, request_id, new_status, user):
     else:
         req.resolved_at = None
     req.save()
+
+    if previous_status != req.status:
+        req = MaintenanceRequest.objects.select_related("resource", "reported_by").get(pk=req.pk)
+        notifications.maintenance_updated(req)
 
     if new_status == MaintenanceRequest.Status.RESOLVED and resource.status == Resource.Status.MAINTENANCE:
         still_open = resource.maintenance_requests.exclude(status=MaintenanceRequest.Status.RESOLVED).exists()
